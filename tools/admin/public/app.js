@@ -69,6 +69,22 @@ function filenameFromSrc(src) {
   return src.replace(/^\.\//, '');
 }
 
+function youtubeId(url) {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '').replace(/^m\./, '');
+    if (host === 'youtube.com') {
+      return parsed.searchParams.get('v') ?? parsed.pathname.match(/^\/shorts\/([^/]+)/)?.[1] ?? null;
+    }
+    if (host === 'youtu.be') {
+      return parsed.pathname.slice(1) || null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 async function refreshTags() {
   state.allTags = await api('/api/tags');
 }
@@ -175,7 +191,41 @@ function renderMain(group) {
   );
   dropzone.addEventListener('drop', (e) => uploadFiles(group.slug, e.dataTransfer.files));
 
-  state.currentImages = (group.images ?? []).map((image) => toLightboxEntry(group.slug, image));
+  const videoForm = document.createElement('form');
+  videoForm.className = 'video-form';
+  const videoInput = document.createElement('input');
+  videoInput.type = 'url';
+  videoInput.placeholder = 'Paste a YouTube video URL…';
+  videoInput.required = true;
+  const videoSubmit = document.createElement('button');
+  videoSubmit.type = 'submit';
+  videoSubmit.className = 'btn';
+  videoSubmit.textContent = 'Add video';
+  videoForm.append(videoInput, videoSubmit);
+  videoForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = videoInput.value.trim();
+    if (!url) return;
+    try {
+      const { video } = await api(`/api/groups/${group.slug}/videos`, {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+      });
+      grid.appendChild(renderImageCard(group.slug, video));
+      videoInput.value = '';
+      const groupItem = state.groups.find((g) => g.slug === group.slug);
+      if (groupItem) {
+        groupItem.imageCount += 1;
+        renderGroupList();
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  state.currentImages = (group.images ?? [])
+    .filter((image) => image.src)
+    .map((image) => toLightboxEntry(group.slug, image));
 
   const grid = document.createElement('div');
   grid.className = 'image-grid';
@@ -183,7 +233,7 @@ function renderMain(group) {
     grid.appendChild(renderImageCard(group.slug, image));
   }
 
-  mainEl.append(header, dropzone, fileInput, grid);
+  mainEl.append(header, dropzone, fileInput, videoForm, grid);
 
   async function uploadFiles(slug, fileList) {
     const files = Array.from(fileList ?? []);
@@ -214,21 +264,44 @@ function toLightboxEntry(slug, image) {
 }
 
 function renderImageCard(slug, image) {
-  const filename = filenameFromSrc(image.src);
+  const isVideo = Boolean(image.video);
+  const filename = isVideo ? null : filenameFromSrc(image.src);
+  const apiPath = isVideo
+    ? `/api/groups/${slug}/videos/${encodeURIComponent(image.video)}`
+    : `/api/groups/${slug}/images/${filename}`;
+
   const card = document.createElement('div');
   card.className = 'image-card';
 
-  const imageUrl = `/content-images/${slug}/${filename}`;
-  const imgButton = document.createElement('button');
-  imgButton.type = 'button';
-  imgButton.className = 'image-card-thumb';
-  imgButton.title = 'View larger';
-  const img = document.createElement('img');
-  img.src = imageUrl;
-  img.alt = image.title || '';
-  imgButton.appendChild(img);
-  imgButton.addEventListener('click', () => openLightbox(filename));
-  card.appendChild(imgButton);
+  let img;
+  if (isVideo) {
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'image-card-thumb video-thumb';
+    thumbWrap.title = 'Open on YouTube';
+    img = document.createElement('img');
+    const ytId = youtubeId(image.video);
+    img.src = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '';
+    img.alt = image.title || '';
+    thumbWrap.appendChild(img);
+    const playIcon = document.createElement('span');
+    playIcon.className = 'play-icon';
+    playIcon.textContent = '▶';
+    thumbWrap.appendChild(playIcon);
+    thumbWrap.addEventListener('click', () => window.open(image.video, '_blank', 'noopener'));
+    card.appendChild(thumbWrap);
+  } else {
+    const imageUrl = `/content-images/${slug}/${filename}`;
+    const imgButton = document.createElement('button');
+    imgButton.type = 'button';
+    imgButton.className = 'image-card-thumb';
+    imgButton.title = 'View larger';
+    img = document.createElement('img');
+    img.src = imageUrl;
+    img.alt = image.title || '';
+    imgButton.appendChild(img);
+    imgButton.addEventListener('click', () => openLightbox(filename));
+    card.appendChild(imgButton);
+  }
 
   const fields = document.createElement('div');
   fields.className = 'card-fields';
@@ -256,10 +329,10 @@ function renderImageCard(slug, image) {
   const deleteBtn = document.createElement('button');
   deleteBtn.type = 'button';
   deleteBtn.className = 'delete-image';
-  deleteBtn.textContent = 'Delete image';
+  deleteBtn.textContent = isVideo ? 'Remove video' : 'Delete image';
   deleteBtn.addEventListener('click', async () => {
-    if (!confirm('Delete this image?')) return;
-    await api(`/api/groups/${slug}/images/${filename}`, { method: 'DELETE' });
+    if (!confirm(isVideo ? 'Remove this video?' : 'Delete this image?')) return;
+    await api(apiPath, { method: 'DELETE' });
     card.remove();
     state.currentImages = state.currentImages.filter((img) => img.filename !== filename);
     const groupItem = state.groups.find((g) => g.slug === slug);
@@ -281,7 +354,7 @@ function renderImageCard(slug, image) {
   }
 
   async function saveImage(patch) {
-    const entry = await api(`/api/groups/${slug}/images/${filename}`, {
+    const entry = await api(apiPath, {
       method: 'PATCH',
       body: JSON.stringify(patch),
     });

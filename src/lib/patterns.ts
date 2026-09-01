@@ -2,7 +2,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type PatternImage = {
   id: string;
-  src: CollectionEntry<'groups'>['data']['images'][number]['src'];
+  src?: CollectionEntry<'groups'>['data']['images'][number]['src'];
+  video?: string;
   title: string;
   caption?: string;
   link?: string;
@@ -20,6 +21,7 @@ export async function getAllImages(): Promise<PatternImage[]> {
     return group.data.images.map((image, index) => ({
       id: `${group.id}-${index}`,
       src: image.src,
+      video: image.video,
       title: image.title,
       caption: image.caption,
       link: image.link,
@@ -33,7 +35,8 @@ export async function getAllImages(): Promise<PatternImage[]> {
 export type GroupSummary = {
   slug: string;
   title: string;
-  coverImage: PatternImage['src'];
+  coverImage?: PatternImage['src'];
+  coverVideo?: string;
   coverTitle: string;
   tags: string[];
 };
@@ -52,6 +55,7 @@ export async function getGroupSummaries(): Promise<GroupSummary[]> {
         slug: group.id,
         title: group.data.title,
         coverImage: cover.src,
+        coverVideo: cover.video,
         coverTitle: cover.title,
         tags: [...new Set([...imageTags, ...groupTags])],
       };

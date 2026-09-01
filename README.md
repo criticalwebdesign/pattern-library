@@ -13,7 +13,7 @@ Each website/app/game is a folder under `src/content/groups/<slug>/` containing 
 npm run admin
 ```
 
-Opens a local-only tool at `localhost:4877` for creating groups and adding images: drag & drop files onto a group (they're saved to disk and renamed automatically — `img-01.png`, `img-02.png`, … — so you never have to think about filenames), then fill in a title and tags per image with tag autocomplete drawn from every tag already used on the site. Everything autosaves straight back to that group's `index.md`. It's a dev-only tool (a separate Express server in `tools/admin/`, not part of the deployed Astro site) that edits the same files described below, so it's just a faster way to do option B.
+Opens a local-only tool at `localhost:4877` for creating groups and adding images: drag & drop files onto a group (they're saved to disk and renamed automatically — `img-01.png`, `img-02.png`, … — so you never have to think about filenames), then fill in a title and tags per image with tag autocomplete drawn from every tag already used on the site. You can also paste a YouTube URL instead of uploading a file, to add a video in place of a screenshot. Everything autosaves straight back to that group's `index.md`. It's a dev-only tool (a separate Express server in `tools/admin/`, not part of the deployed Astro site) that edits the same files described below, so it's just a faster way to do option B.
 
 ### Option B: edit the files by hand
 
@@ -35,8 +35,13 @@ Opens a local-only tool at `localhost:4877` for creating groups and adding image
      - src: ./screenshot-2.png
        title: Another screenshot
        tags: [settings, light-mode]
+     - video: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+       title: A YouTube video in place of a screenshot
+       tags: [demo]
    ---
    ```
+
+   Each entry needs either `src` (a screenshot) or `video` (a YouTube URL) — not both.
 
 Either way, run `npm run dev` and the new group appears automatically on the homepage, its own `/groups/my-app-slug/` page, and every tag it uses.
 

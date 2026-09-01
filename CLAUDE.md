@@ -17,7 +17,7 @@ There is no automated test suite. Verify changes by actually driving the dev/adm
 
 ### Content model
 
-All content lives under `src/content/groups/<slug>/` — an `index.md` (frontmatter only, no body) plus its screenshot files, validated by the collection schema in `src/content.config.ts` (Astro content collection using the `glob` loader; a group's id is its folder name). Fields: `title`, `category` (enum: web/app/game/material), `platform` (optional enum: mobile/console/desktop/browser), `author` (optional), `url`/`trailerUrl` (optional, validated URLs), `description` (optional), and `images[]` (`src` via the `image()` schema helper, `title` — used as the rendered `<img alt>` — `tags[]`, optional `caption`, optional `link` for a source/reference URL).
+All content lives under `src/content/groups/<slug>/` — an `index.md` (frontmatter only, no body) plus its screenshot files, validated by the collection schema in `src/content.config.ts` (Astro content collection using the `glob` loader; a group's id is its folder name). Fields: `title`, `category` (enum: web/app/game/material), `platform` (optional enum: mobile/console/desktop/browser), `author` (optional), `url`/`trailerUrl` (optional, validated URLs), `description` (optional), and `images[]` (`title` — used as the rendered `<img alt>` — `tags[]`, optional `caption`, optional `link` for a source/reference URL, and *either* `src` via the `image()` schema helper *or* `video` — a YouTube URL used in place of a screenshot — enforced mutually exclusive by a `.refine()`).
 
 `src/lib/patterns.ts`'s `getAllImages()` flattens every group into a single `PatternImage[]` — this is the one source of truth consumed by the homepage and all tag pages. Notably, it merges each group's `category` and `platform` into every one of its images' `tags` automatically, so a tag chip like `mobile` or `game` may not appear literally in any image's own `tags` list — it's synthesized here. `getTagCounts()` derives the tag cloud from that same flattened list.
 
@@ -34,6 +34,8 @@ Tag chips are mutually exclusive — clicking one deselects any other and pushes
 ### Lightbox
 
 `src/components/ImageCard.astro` renders each thumbnail plus a hidden sibling node (`data-lightbox-content`) holding the full-size version. `src/components/Lightbox.astro` clones the matching hidden node into a `<dialog>` on click and implements prev/next by walking sibling `[data-lightbox-trigger]` elements in DOM order. **The admin tool has its own separate lightbox implementation** (`tools/admin/public/index.html` + `app.js`) that does not share code with this one — a lightbox change on the public site does not carry over to the admin UI or vice versa.
+
+A video entry (`video` instead of `src`) reuses `resolveVideoEmbed()` for both the card's YouTube thumbnail image and the lightbox's `<iframe>` embed — same helper the group-level trailer uses. The admin tool re-implements YouTube ID extraction independently in `app.js` (it's a separate vanilla-JS runtime with no access to `src/lib/`), and — since video entries have no filename to key off of — addresses them by their URL (`/api/groups/:slug/videos/:encodedUrl`) rather than the `/images/:filename` routes used for uploaded screenshots.
 
 ### Deployment (GitHub Pages)
 

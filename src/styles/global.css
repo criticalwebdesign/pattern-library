@@ -220,6 +220,22 @@ a.card {
   background: var(--chip-bg);
 }
 
+.card-video-thumb {
+  position: relative;
+}
+
+.card-video-thumb .play-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
 .card-body {
   padding: 0.75rem 0.9rem 0.9rem;
 }

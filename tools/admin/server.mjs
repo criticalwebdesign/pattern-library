@@ -106,6 +106,16 @@ function nextImageFilename(slug, ext, offset) {
   return `img-${String(n).padStart(2, '0')}.${ext}`;
 }
 
+function isYouTubeUrl(url) {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '').replace(/^m\./, '');
+    return host === 'youtube.com' || host === 'youtu.be';
+  } catch {
+    return false;
+  }
+}
+
 function allTags() {
   const counts = new Map();
   for (const slug of listGroupSlugs()) {
@@ -230,6 +240,53 @@ app.post('/api/groups/:slug/images', upload.array('images', 25), async (req, res
 
   writeGroup(slug, data);
   res.json({ images: added });
+});
+
+app.post('/api/groups/:slug/videos', (req, res) => {
+  const { slug } = req.params;
+  const data = readGroup(slug);
+  if (!data) return res.status(404).json({ error: 'not found' });
+
+  const { url } = req.body ?? {};
+  if (!url || !isYouTubeUrl(url)) {
+    return res.status(400).json({ error: 'A valid YouTube video URL is required' });
+  }
+
+  const entry = { video: url, title: '', tags: [] };
+  data.images = data.images ?? [];
+  data.images.push(entry);
+  writeGroup(slug, data);
+  res.json({ video: entry });
+});
+
+app.patch('/api/groups/:slug/videos/:encodedUrl', (req, res) => {
+  const { slug, encodedUrl } = req.params;
+  const url = decodeURIComponent(encodedUrl);
+  const data = readGroup(slug);
+  if (!data) return res.status(404).json({ error: 'not found' });
+
+  const entry = (data.images ?? []).find((img) => img.video === url);
+  if (!entry) return res.status(404).json({ error: 'video not found in group' });
+
+  const { title, caption, link, tags } = req.body ?? {};
+  if (title !== undefined) entry.title = title;
+  if (caption !== undefined) entry.caption = caption || undefined;
+  if (link !== undefined) entry.link = link || undefined;
+  if (tags !== undefined) entry.tags = tags;
+
+  writeGroup(slug, data);
+  res.json({ ok: true, entry });
+});
+
+app.delete('/api/groups/:slug/videos/:encodedUrl', (req, res) => {
+  const { slug, encodedUrl } = req.params;
+  const url = decodeURIComponent(encodedUrl);
+  const data = readGroup(slug);
+  if (!data) return res.status(404).json({ error: 'not found' });
+
+  data.images = (data.images ?? []).filter((img) => img.video !== url);
+  writeGroup(slug, data);
+  res.json({ ok: true });
 });
 
 app.patch('/api/groups/:slug/images/:filename', (req, res) => {

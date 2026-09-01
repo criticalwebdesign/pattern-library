@@ -48,6 +48,11 @@ images:
     tags:
       - stats
       - end-screen
+  - video: 'https://www.youtube.com/watch?v=-j-Gh1scTRs'
+    title: Birdigo trailer
+    tags:
+      - trailer
+      - words
 platform: mobile
 url: 'https://birdigogame.com/'
 trailerUrl: 'https://www.youtube.com/watch?v=-j-Gh1scTRs'

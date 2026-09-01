@@ -18,11 +18,15 @@ const groups = defineCollection({
       description: z.string().optional(),
       images: z
         .object({
-          src: image(),
+          src: image().optional(),
+          video: z.string().url().optional(),
           title: z.string(),
           tags: z.array(z.string()).default([]),
           caption: z.string().optional(),
           link: z.string().url().optional(),
+        })
+        .refine((entry) => Boolean(entry.src) !== Boolean(entry.video), {
+          message: 'Each image entry needs either `src` or `video`, but not both.',
         })
         .array()
         .default([]),
