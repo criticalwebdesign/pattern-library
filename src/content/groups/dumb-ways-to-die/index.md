@@ -70,9 +70,12 @@ images:
       - achievements
       - microgame
       - end-screen
+  - video: 'https://www.youtube.com/watch?v=IJNR2EpS0jw'
+    title: Trailer (2013)
+    tags:
+      - trailer
 platform: mobile
 url: 'https://www.dumbwaystodie.com/'
-trailerUrl: 'https://www.youtube.com/watch?v=IJNR2EpS0jw'
 description: >-
   Dumb Ways to Die is an Australian public awareness campaign video and media
   franchise made by Metro Trains in Melbourne, Victoria to promote railway

@@ -29,9 +29,14 @@ images:
       - in-app-purchase
       - hint
       - puzzles
+  - video: 'https://www.youtube.com/watch?v=KZP4ZSsilC8'
+    title: Black Box trailer
+    tags:
+      - trailer
+      - tutorial
+      - puzzles
 platform: mobile
 url: 'https://www.blackboxpuzzles.com/'
-trailerUrl: 'https://www.youtube.com/watch?v=KZP4ZSsilC8'
 description: >-
   A 2016 puzzle game developed and designed by Ryan McLeod. In Blackbox, the
   player solves puzzles by discovering and exploring the device's hardware and

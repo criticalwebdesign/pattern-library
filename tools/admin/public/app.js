@@ -142,7 +142,7 @@ function renderMain(group) {
     </div>
     <input placeholder="Author (optional)" value="${escapeHtml(group.author ?? "")}" data-field="author" />
     <input placeholder="URL" value="${escapeHtml(group.url ?? "")}" data-field="url" />
-    <input placeholder="Trailer video URL (YouTube, Vimeo, or direct link)" value="${escapeHtml(group.trailerUrl ?? "")}" data-field="trailerUrl" />
+    <input placeholder="Video URL (YouTube, Vimeo, or direct link)" value="${escapeHtml(group.trailerUrl ?? "")}" data-field="trailerUrl" />
     <textarea placeholder="Description" rows="2" data-field="description">${escapeHtml(group.description ?? "")}</textarea>
     <button type="button" class="btn btn-danger delete-group">Delete group</button>
   `;

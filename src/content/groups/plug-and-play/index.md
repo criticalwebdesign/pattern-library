@@ -25,8 +25,12 @@ images:
     tags:
       - progress
       - line-art
+  - video: 'https://www.youtube.com/watch?v=UZS2PBxCqJs'
+    title: Trailer
+    tags:
+      - trailer
+      - line-art
 platform: mobile
 url: 'https://plugplay.ch/'
-trailerUrl: 'https://www.youtube.com/watch?v=UZS2PBxCqJs'
 ---
 

@@ -7,9 +7,13 @@ images:
     tags:
       - store
       - in-app-purchase
+  - video: 'https://www.youtube.com/watch?v=oNEB3GGeleI'
+    title: Cinematic trailer
+    tags:
+      - trailer
+      - 3d
 platform: mobile
 url: 'https://supercell.com/en/games/clashofclans/'
-trailerUrl: 'https://www.youtube.com/watch?v=oNEB3GGeleI'
 description: >-
   A free-to-play mobile strategy video game developed and published by
   Supercell. It was released for iOS on 2 August 2012 and Android on 7 October

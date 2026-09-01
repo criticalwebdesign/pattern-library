@@ -18,17 +18,20 @@ export async function getAllImages(): Promise<PatternImage[]> {
     const groupTags = [group.data.category, group.data.platform].filter(
       (value): value is NonNullable<typeof value> => Boolean(value)
     );
-    return group.data.images.map((image, index) => ({
-      id: `${group.id}-${index}`,
-      src: image.src,
-      video: image.video,
-      title: image.title,
-      caption: image.caption,
-      link: image.link,
-      tags: [...new Set([...image.tags, ...groupTags])],
-      groupTitle: group.data.title,
-      groupSlug: group.id,
-    }));
+    return group.data.images.map((image, index) => {
+      const videoTag = image.video ? ['video'] : [];
+      return {
+        id: `${group.id}-${index}`,
+        src: image.src,
+        video: image.video,
+        title: image.title,
+        caption: image.caption,
+        link: image.link,
+        tags: [...new Set([...image.tags, ...groupTags, ...videoTag])],
+        groupTitle: group.data.title,
+        groupSlug: group.id,
+      };
+    });
   });
 }
 
@@ -49,7 +52,9 @@ export async function getGroupSummaries(): Promise<GroupSummary[]> {
       const groupTags = [group.data.category, group.data.platform].filter(
         (value): value is NonNullable<typeof value> => Boolean(value)
       );
-      const imageTags = group.data.images.flatMap((image) => image.tags);
+      const imageTags = group.data.images.flatMap((image) =>
+        image.video ? [...image.tags, 'video'] : image.tags
+      );
       const [cover] = group.data.images;
       return {
         slug: group.id,
