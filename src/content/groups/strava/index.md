@@ -22,6 +22,17 @@ images:
       - map
       - location
       - cycling
+      - permissions
+      - privacy
+  - video: 'https://youtube.com/shorts/AoGNOrLSGKQ'
+    title: Strava 2026 Recap
+    tags:
+      - recap
+      - wrapped
+      - chart
+      - numbers
+      - animation
+      - stats
 platform: mobile
 url: 'https://strava.com/'
 ---

@@ -1,5 +1,5 @@
 ---
-title: NYT Games
+title: The New York Times Games
 category: game
 url: 'https://www.nytimes.com/games'
 description: 'Wordle, Connections, and others from the NYT Games app.'
@@ -145,6 +145,15 @@ images:
       - end-screen
       - turn-based
       - words
+  - video: 'https://youtube.com/shorts/7WhWyJhms3w'
+    title: The New York Times Games 2026 Recap
+    tags:
+      - recap
+      - wrapped
+      - animation
+      - chart
+      - numbers
+      - stats
 platform: mobile
 ---
 

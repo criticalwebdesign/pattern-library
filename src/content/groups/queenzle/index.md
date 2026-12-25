@@ -48,7 +48,6 @@ images:
   - src: ./img-20.png
     title: Shop
     tags:
-      - shop
       - store
       - currency
       - ads
