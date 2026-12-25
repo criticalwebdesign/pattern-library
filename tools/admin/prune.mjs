@@ -28,7 +28,8 @@ function listGroupSlugs() {
 function referencedFilenames(slug) {
   const file = path.join(GROUPS_DIR, slug, 'index.md');
   const { data } = matter(fs.readFileSync(file, 'utf-8'));
-  return new Set((data.images ?? []).map((img) => path.basename(img.src)));
+  // Video entries have `video` instead of `src`, so they reference no file.
+  return new Set((data.images ?? []).filter((img) => img.src).map((img) => path.basename(img.src)));
 }
 
 let removed = 0;
